@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雪王搜寻冰淇淋游戏 - 蜜雪冰城</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 雪花背景 */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #fff;
+            font-size: 1.5em;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* 开始界面 */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8f6f6 0%, #f6f5f5 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 0.8s ease;
+        }
+
+        /* 浮动装饰元素 */
+        .floating-decoration {
+            position: absolute;
+            font-size: 36px;
+            animation: float 6s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .game-title {
+            font-size: 4rem;
+            color: #e63946;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.7);
+            background: linear-gradient(45deg, #e63946, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-subtitle {
+            font-size: 1.5rem;
+            color: #ff6b6b;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-container {
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .snow-king-logo {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            animation: logoRotate 20s linear infinite;
+        }
+
+        @keyframes logoRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .logo-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            z-index: -1;
+            animation: glowPulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from { opacity: 0.5; transform: scale(0.95); }
+            to { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .start-button {
+            background: linear-gradient(145deg, #e63946, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 2rem 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 0 #d12f3d, 0 15px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .start-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 0 #d12f3d, 0 20px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .start-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #d12f3d, 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .button-sparkle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .level-selector {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            max-width: 600px;
+        }
+
+        .level-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffccd5, #ffb3c1);
+            border: 3px solid #e63946;
+            color: #e63946;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .level-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .level-btn:hover::before {
+            left: 100%;
+        }
+
+        .level-btn:hover {
+            background: linear-gradient(145deg, #e63946, #ff6b6b);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .level-btn.active {
+            background: linear-gradient(145deg, #e63946, #ff6b6b);
+            color: white;
+            box-shadow: 0 0 20px rgba(230, 57, 70, 0.7);
+        }
+
+        .game-instructions {
+            margin: 2rem 0;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .game-instructions:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-instructions h3 {
+            color: #e63946;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .game-instructions ul {
+            list-style-type: none;
+        }
+
+        .game-instructions li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .game-instructions li::before {
+            content: '🍦';
+            position: absolute;
+            left: 0;
+        }
+
+        /* 游戏区域 */
+        .game-container {
+            position: relative;
+            margin: 2rem auto;
+            border: 8px solid #e63946;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            background: #ffefef;
+            display: none;
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 5;
+            display: flex;
+            gap: 10px;
+        }
+
+        .ui-element {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #e63946;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(145deg, #e63946, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 游戏元素样式 */
+        .background {
+            table-layout: fixed;
+            border-spacing: 0;
+        }
+
+        .background td {
+            padding: 0;
+        }
+
+        .Lava {
+            background: linear-gradient(45deg, #e55, #f55) !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .Lava::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: lavaFlow 2s linear infinite;
+        }
+
+        @keyframes lavaFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .actor.Lava {
+            background: linear-gradient(45deg, #ff4444, #ff6666) !important;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(255, 68, 68, 0.7);
+        }
+
+        .wall {
+            background: linear-gradient(145deg, #e5a3a3, #d18f8f);
+            border: 3px solid #a34d4d;
+            box-sizing: content-box;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .actor {
+            position: absolute;
+            background: transparent !important;
+        }
+
+        .player, .coin {
+            background: transparent !important;
+            border-radius: 0 !important;
+        }
+
+        .player {
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+            transition: transform 0.2s ease;
+        }
+
+        .coin {
+            animation: coinFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes coinFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .player-image, .coin-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+        }
+
+        /* 特效 */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .collect-effect {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, #ffd700, transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 50;
+            animation: collectPulse 0.5s ease-out forwards;
+        }
+
+        @keyframes collectPulse {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        /* 游戏状态提示 */
+        .game-status {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2rem 3rem;
+            border-radius: 20px;
+            font-size: 2rem;
+            display: none;
+            z-index: 200;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: statusPop 0.5s ease-out;
+        }
+
+        @keyframes statusPop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2.5rem;
+            }
+
+            .start-button {
+                padding: 1rem 2rem;
+                font-size: 1.2rem;
+            }
+
+            .level-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .game-instructions {
+                margin: 1rem;
+                padding: 1rem;
+            }
+
+            .game-status {
+                font-size: 1.5rem;
+                padding: 1.5rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 雪花背景 -->
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <!-- 开始界面 -->
+    <div class="start-screen" id="startScreen">
+        <!-- 浮动装饰元素 -->
+        <div class="floating-decoration" style="top: 10%; left: 15%;">🍦</div>
+        <div class="floating-decoration" style="top: 15%; right: 20%;">🍧</div>
+        <div class="floating-decoration" style="bottom: 20%; left: 10%;">🍨</div>
+        <div class="floating-decoration" style="bottom: 15%; right: 15%;">🍭</div>
+
+        <h1 class="game-title">雪王搜寻冰淇淋</h1>
+        <p class="game-subtitle">蜜雪冰城 · 甜蜜冒险</p>
+
+        <div class="logo-container">
+            <div class="logo-glow"></div>
+            <img src="image/雪王.jpg" alt="雪王logo" class="snow-king-logo">
+        </div>
+
+        <button class="start-button" id="startButton">开始游戏</button>
+
+        <div class="level-selector">
+            <button class="level-btn" data-level="0">1</button>
+            <button class="level-btn" data-level="1">2</button>
+            <button class="level-btn" data-level="2">3</button>
+            <button class="level-btn" data-level="3">4</button>
+            <button class="level-btn" data-level="4">5</button>
+            <button class="level-btn" data-level="5">6</button>
+            <button class="level-btn" data-level="6">7</button>
+        </div>
+
+        <div class="game-instructions">
+            <h3>游戏说明</h3>
+            <ul>
+                <li>使用方向键控制雪王移动（← → ↑）</li>
+                <li>收集所有冰淇淋即可通关</li>
+                <li>避开岩浆（红色区域），碰到会失败哦！</li>
+                <li>祝你玩得开心！</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 返回按钮 -->
+    <button class="back-button" id="backButton" onclick="backToStart()">返回开始界面</button>
+
+    <!-- 游戏状态提示 -->
+    <div class="game-status" id="gameStatus"></div>
+
+    <!-- 游戏容器 -->
+    <div class="game-container" id="gameContainer">
+        <div class="game-ui">
+            <div class="ui-element" id="levelDisplay">关卡: 1</div>
+            <div class="ui-element" id="coinsDisplay">冰淇淋: 0</div>
+        </div>
+        <div id="game"></div>
+    </div>
+
+    <script>
+        // 游戏配置
+        const GAME_CONFIG = {
+            scale: 20,
+            playerXSpeed: 7,
+            gravity: 30,
+            jumpSpeed: 17,
+            maxStep: 0.05,
+            wobbleSpeed: 8,
+            wobbleDist: 0.07
+        };
+
+        // 图片路径配置
+        const IMAGE_CONFIG = {
+            player: "image/雪王.jpg",
+            coin: "image/白色冰淇淋.jpg"
+        };
+
+        // 关卡数据
+const LEVELS = [
+  ["                                                                                ",
+            "                                            xxxxx                               ",
+            "                                                                                ",
+            "                                              o                                 ",
+            "                                           xx   xx                              ",
+            "                                  xxx       x   x       xxx                     ",
+            "                                 x!!!x     xx   xx     x!!!x                    ",
+            "                                  xxx    xxx  o  xxx    xxx                     ",
+            "                                         x         x                            ",
+            "                                        xx   xxx   xx                           ",
+            "                                       xxx          xxx                         ",
+            "                                      xx   x!!!!!x    xx                        ",
+            "                                    xx    xxxxxxxxx    xx                       ",
+            "                                   xx    xx       xx    xx                      ",
+            "                      xxx         xx    xx         xx    xx          xxx        ",
+            "                     x!!!x       xx    xx           xx    xx        x!!!x       ",
+            "                      xxx       xx    xx             xx    xx        xxx        ",
+            "                               xx    xx               xx    xx                  ",
+            "                              xx    xx                 xx    xx                 ",
+            "                             xx    xx                   xx    xx                ",
+            "                            xx    xx                     xx    xx               ",
+            "                           xx    xx                       xx    xx             ",
+            "  @                            xx                         xx                  ",
+			" xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                            xxxxxxxxxxxxxxxxxxx",
+		],
+	["                                                                                ",
+		"                                                                                ",
+		"                                                                                ",
+		"                                                                                ",
+		"                                                                                ",
+		"                                                                                ",
+		"                                                                  xxx           ",
+		"                                                   xx      xx    xx!xx          ",
+		"                                    o o      xx                  x!!!x          ",
+		"                                                                 xx!xx          ",
+		"                                   xxxxx                          xvx           ",
+		"                                                                            xx  ",
+		"  xx                                      o o                                x  ",
+		"  x                     o                                                    x  ",
+		"  x                                      xxxxx                             o x  ",
+		"  x          xxxx       o                                                    x  ",
+		"  x  @       x  x                                                xxxxx       x  ",
+		"  xxxxxxxxxxxx  xxxxxxxxxxxxxxx   xxxxxxxxxxxxxxxxxxxx     xxxxxxx   xxxxxxxxx  ",
+		"                              x   x                  x     x                    ",
+		"                              x!!!x                  x!!!!!x                    ",
+		"                              x!!!x                  x!!!!!x                    ",
+		"                              xxxxx                  xxxxxxx                    ",
+		"                                                                                ",
+		"                                                                                "
+	],
+	["                                      x!!x                        xxxxxxx                                    x!x  ",
+		"                                      x!!x                     xxxx     xxxx                                 x!x  ",
+		"                                      x!!xxxxxxxxxx           xx           xx                                x!x  ",
+		"                                      xx!!!!!!!!!!xx         xx             xx                               x!x  ",
+		"                                       xxxxxxxxxx!!x         x                                    o   o   o  x!x  ",
+		"                                                xx!x         x     o   o                                    xx!x  ",
+		"                                                 x!x         x                                xxxxxxxxxxxxxxx!!x  ",
+		"                                                 xvx         x     x   x                        !!!!!!!!!!!!!!xx  ",
+		"                                                             xx  |   |   |  xx            xxxxxxxxxxxxxxxxxxxxx   ",
+		"                                                              xx!!!!!!!!!!!xx            v                        ",
+		"                                                               xxxx!!!!!xxxx                                      ",
+		"                                               x     x            xxxxxxx        xxx         xxx                  ",
+		"                                               x     x                           x x         x x                  ",
+		"                                               x     x                             x         x                    ",
+		"                                               x     x                             xx        x                    ",
+		"                                               xx    x                             x         x                    ",
+		"                                               x     x      o  o     x   x         x         x                    ",
+		"               xxxxxxx        xxx   xxx        x     x               x   x         x         x                    ",
+		"              xx     xx         x   x          x     x     xxxxxx    x   x   xxxxxxxxx       x                    ",
+		"             xx       xx        x o x          x    xx               x   x   x               x                    ",
+		"     @       x         x        x   x          x     x               x o x   x               x                    ",
+		"    xxx      x         x        x   x          x     x               x   xxxxx   xxxxxx      x                    ",
+		"    x x      x         x       xx o xx         x     x               x           x x         x                    ",
+		"!!!!x x!!!!!!x         x!!!!!!xx     xx!!!!!!!!xx    x!!!!!!!!!!     x     =     x x         x                    ",
+		"!!!!x x!!!!!!x         x!!!!!xx       xxxxxxxxxx     x!!!!!!!xx!     xxxxxxxxxxxxx xx  o o  xx                    ",
+		"!!!!x x!!!!!!x         x!!!!!x    o                 xx!!!!!!xx !                    xx     xx                     ",
+		"!!!!x x!!!!!!x         x!!!!!x                     xx!!!!!!xx  !                     xxxxxxx                      ",
+		"!!!!x x!!!!!!x         x!!!!!xx       xxxxxxxxxxxxxx!!!!!!xx   !                                                  ",
+		"!!!!x x!!!!!!x         x!!!!!!xxxxxxxxx!!!!!!!!!!!!!!!!!!xx    !                                                  ",
+		"!!!!x x!!!!!!x         x!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!xx     !                                                  "
+	],
+	["                                                                                                              ",
+		"                                                                                                              ",
+		"                                                                                                              ",
+		"                                                                                                              ",
+		"                                                                                                              ",
+		"                                        o                                                                     ",
+		"                                                                                                              ",
+		"                                        x                                                                     ",
+		"                                        x                                                                     ",
+		"                                        x                                                                     ",
+		"                                        x                                                                     ",
+		"                                       xxx                                                                    ",
+		"                                       x x                 !!!        !!!  xxx                                ",
+		"                                       x x                 !x!        !x!                                     ",
+		"                                     xxx xxx                x          x                                      ",
+		"                                      x   x                 x   oooo   x       xxx                            ",
+		"                                      x   x                 x          x      x!!!x                           ",
+		"                                      x   x                 xxxxxxxxxxxx       xxx                            ",
+		"                                    xxx   xx      x   x      x                                                ",
+		"                                      x   xxxxxxxxx   xxxxxxxx              x x                               ",
+		"                                      x   x           x                    x!!!x                              ",
+		"                                      x   x           x                     xxx                               ",
+		"                                   xxxx   xx          x                                                       ",
+		"                                      x   x= = = =    x            xxx                                        ",
+		"                                      x   x           x           x!!!x                                       ",
+		"                                      x   x    = = = =x     o      xxx       xxx                              ",
+		"                                  xxxxx   xx          x                     x!!!x                             ",
+		"                              o   o   x   x           x     x                xxv        xxx                   ",
+		"                                      x   x           x              x                 x!!!x                  ",
+		"                             xxxxxx  xxxxxx     o o  x!!!!!!!!!!!!!!x                   vx                   ",
+		"                             xxxx x  x xxxxx         x!!!!!!!!!!!!!!x                                        ",
+		"                             x             x   xxxxxxxxxxxxxxxxxxxxxxx                                        ",
+		"                             xx           xx                                         xxx                      ",
+		"  xxx                         x     x     x                                         x!!!x                xxx  ",
+		"  x x                         x    xxx    x                                          xxx                 x x  ",
+		"  x                           x    xxx    xxxxxxx                        xxxxx                             x  ",
+		"  x                           x           x                              x   x                             x  ",
+		"  x                           xx          x                              x x x                             x  ",
+		"  x                                       x       |xxxx|    |xxxx|     xxx xxx                             x  ",
+		"  x                xxx             o o    x                              x         xxx                     x  ",
+		"  x               xxxxx       xx          x                             xxx       x!!!x          x         x  ",
+		"  x               oxxxo       x    xxx    x                             x x        xxx          xxx        x  ",
+		"  x                xxx        xxxxxxxxxxxxx  x oo x    x oo x    x oo  xx xx                    xxx        x  ",
+		"  x      @          x         x           x!!x    x!!!!x    x!!!!x    xx   xx                    x         x  ",
+		"  xxxxxxxxxxxxxxxxxxxxxxxxxxxxx           xxxxxxxxxxxxxxxxxxxxxxxxxxxxx     xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  ",
+		"                                                                                                              ",
+		"                                                                                                              "
+	],
+     [
+            "                                                                                ",
+            "                                                                                ",
+            "                        v                   v                                   ",
+            "                    xxxxx!xxxxx      xxxxx!xxxxx                                ",
+            "                                                                                ",
+            "              o     x!!!x     x!!!x     x!!!x     x     o                       ",
+            "            xxxxx   x!!!x     x!!!x     x!!!x   xxxxx                           ",
+            "                                                                                ",
+            "       o    x         xxxxxxxxxx         x         x    o                      ",
+            "     xxxxx          !!!!!!!!         x         x  xxxxx                      ",
+            "                                                                                ",
+            "  o   x     x     =     xxxxx     =     x     =     xxxxxxxxxx   o                 ",
+            "xxx  x  xxxxx                       xxxxx  x  xxxxx                            ",
+            "                 xxxx                                                               ",
+            "x    |    x         o         o         x    |    x               xxxxxx             ",
+            "x    |    x                             x    |    x                            ",
+            "x    |    x    xxxxxxxxxxxxxxxxxxx         x    |    x                            ",
+            "x                                                          xxxx                     ",
+            "x    |                                    |    x                            ",
+            "x    |                                    |    x                            ",
+            "x    |                                    |    x     xxx                       ",
+            "                                                                                ",
+            "  @   x                                         o                  ",
+            " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        ],
+        ["                                                                                                  xxx x       ",
+		"                                                                                                      x       ",
+		"                                                                                                  xxxxx       ",
+		"                                                                                                  x           ",
+		"                                                                                                  x xxx       ",
+		"                          o                                                                       x x x       ",
+		"                                                                                             o o oxxx x       ",
+		"                   xxx                                                                                x       ",
+		"       !  o  !                                                xxxxx xxxxx xxxxx xxxxx xxxxx xxxxx xxxxx       ",
+		"       x     x                                                x   x x   x x   x x   x x   x x   x x           ",
+		"       x= o  x            x                                   xxx x xxx x xxx x xxx x xxx x xxx x xxxxx       ",
+		"       x     x                                                  x x   x x   x x   x x   x x   x x     x       ",
+		"       !  o  !            o                                  xxxx xxxxx xxxxx xxxxx xxxxx xxxxx xxxxxxx       ",
+		"                                                                                                              ",
+		"          o              xxx                              xx                                                  ",
+		"                                                                                                              ",
+		"                                                                                                              ",
+		"                                                      xx                                                      ",
+		"                   xxx         xxx                                                                            ",
+		"                                                                                                              ",
+		"                          o                                                     x      x                      ",
+		"                                                          xx     xx                                           ",
+		"             xxx         xxx         xxx                                 x                  x                 ",
+		"                                                                                                              ",
+		"                                                                 ||                                           ",
+		"  xxxxxxxxxxx                                                                                                 ",
+		"  x         x o xxxxxxxxx o xxxxxxxxx o xx                                                x                   ",
+		"  x         x   x       x   x       x   x                 ||                  x     x                         ",
+		"  x  @      xxxxx   o   xxxxx   o   xxxxx                                                                     ",
+		"  xxxxxxx                                     xxxxx       xx     xx     xxx                                   ",
+		"        x=                  =                =x   x                     xxx                                   ",
+		"        xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   x!!!!!!!!!!!!!!!!!!!!!xxx!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+		"                                                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+		"                                                                                                              "
+	],
+        [
+    "                                                                                                     ",
+    "                                                                                                     ",
+    "                                                                                                     ",
+    "                                                                                                     ",
+    "                                                                                                     ",
+    "                                      o                                                              ",
+    "                                   xx   xx                                                           ",
+    "                                    x   x                                                            ",
+    "                          xxx       x   x       xxx                                                  ",
+    "                         x!!!x     xx   xx     x!!!x                                                 ",
+    "                         x!!!x     xx   xx     x!!!x                                                 ",
+    "                         x!!!x     xx   xx     x!!!x                                                 ",
+    "                          xxx    xxx  o  xxx    xxx                                                  ",
+    "                                 x         x                                                         ",
+    "                                xx    x    xx                                                        ",
+    "                               xx           xxx                                                      ",
+    "                             xx    x!!!!!x    xx                                                     ",
+    "                           xx     xxxxxxxxx    xx                                                    ",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx        xx          ",
+    "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!x        xx          ",
+    "xxxxxxxxxxxxxxxxx!xxxxxxxxx!xxxxxxxxxxxxxxxxxxxx!xxxxxxxxx!xxxxxxxxxxxxxxxxxxxx!x        xx          ",
+    "                 v         v                    v         v                xxxx!x      xxxx          ",
+	"                                                                           xxxxvx        xx          ",
+	"                                                                           xx            xx          ",
+    "                                                                           xx            xx          ",
+    "  o                   o                              o                     xx        xxxxxx          ",
+    "            xxx!!!!!xxxxx!!!!!xxx          xxx!!!!!xxxxx!!!!!xxx           xx            xx          ",
+    "            xxx!!!!!!!!!!!!!!!xxx          xxx!!!!!!!!!!!!!!!xxx           xx            xx          ",
+    "  o         xxxxx!xxxxxxxxx!xxxxx          xxxxx!xxxxxxxxx!xxxxx           xx            xx          ",
+    "xxxx             v         v                    v         v                         xxxxxxx          ",
+    "   x                                                                                     xx          ",
+    "   xxxx                                                                                  xx          ",
+	"                                                                                 x       xx          ",
+    "       @              o                              o                          xxx      xx          ",
+    " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   ",
+    "                                                                                                     "
+	]
+];
+
+        // 全局变量
+        let currentLevelIndex = 0;
+        let gameActive = false;
+        let coinsCollected = 0;
+        let totalCoins = 0;
+        let gameDisplay = null;
+        let currentLevel = null;
+        let animationId = null;
+
+        // 创建雪花背景
+        function createSnowflakes() {
+            const snowflakesContainer = document.getElementById('snowflakes');
+            const snowflakeCount = 50;
+
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = `${Math.random() * 100}%`;
+                snowflake.style.animationDuration = `${Math.random() * 10 + 5}s`;
+                snowflake.style.animationDelay = `${Math.random() * 5}s`;
+                snowflake.style.fontSize = `${Math.random() * 10 + 10}px`;
+                snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+                snowflakesContainer.appendChild(snowflake);
+            }
+        }
+
+        // 按钮点击特效
+        function createButtonSparkle(event) {
+            const button = event.currentTarget;
+            const sparkle = document.createElement('div');
+            sparkle.className = 'button-sparkle';
+
+            const rect = button.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            sparkle.style.left = `${x}px`;
+            sparkle.style.top = `${y}px`;
+
+            button.appendChild(sparkle);
+
+            // 动画
+            sparkle.animate([
+                { transform: 'scale(0)', opacity: 0.8 },
+                { transform: 'scale(2)', opacity: 0 }
+            ], {
+                duration: 600,
+                easing: 'ease-out'
+            }).onfinish = () => sparkle.remove();
+        }
+
+        // 创建收集特效
+        function createCollectEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'collect-effect';
+            effect.style.left = `${x}px`;
+            effect.style.top = `${y}px`;
+
+            document.getElementById('gameContainer').appendChild(effect);
+
+            setTimeout(() => {
+                effect.remove();
+            }, 500);
+        }
+
+        // 显示游戏状态
+        function showGameStatus(message, duration = 2000) {
+            const statusElement = document.getElementById('gameStatus');
+            statusElement.textContent = message;
+            statusElement.style.display = 'block';
+
+            setTimeout(() => {
+                statusElement.style.display = 'none';
+            }, duration);
+        }
+
+        // 更新UI显示
+        function updateUI() {
+            document.getElementById('levelDisplay').textContent = `关卡: ${currentLevelIndex + 1}`;
+            document.getElementById('coinsDisplay').textContent = `冰淇淋: ${coinsCollected}/${totalCoins}`;
+        }
+
+        // 游戏核心类
+        class Vector {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+            }
+
+            plus(other) {
+                return new Vector(this.x + other.x, this.y + other.y);
+            }
+
+            times(scale) {
+                return new Vector(this.x * scale, this.y * scale);
+            }
+        }
+
+        class Player {
+            constructor(pos) {
+                this.pos = pos.plus(new Vector(0, -0.5));
+                this.size = new Vector(1.50, 1.50);
+                this.speed = new Vector(0, 0);
+                this.type = "player";
+            }
+
+            moveX(step, level, keys) {
+                this.speed.x = 0;
+                if (keys.left) this.speed.x -= GAME_CONFIG.playerXSpeed;
+                if (keys.right) this.speed.x += GAME_CONFIG.playerXSpeed;
+
+                const motion = new Vector(this.speed.x * step, 0);
+                const newPos = this.pos.plus(motion);
+                const obstacle = level.obstacleAt(newPos, this.size);
+
+                if (obstacle) {
+                    level.playerTouched(obstacle);
+                } else {
+                    this.pos = newPos;
+                }
+            }
+
+            moveY(step, level, keys) {
+                this.speed.y += step * GAME_CONFIG.gravity;
+                const motion = new Vector(0, this.speed.y * step);
+                const newPos = this.pos.plus(motion);
+                const obstacle = level.obstacleAt(newPos, this.size);
+
+                if (obstacle) {
+                    level.playerTouched(obstacle);
+                    if (keys.up && this.speed.y > 0) {
+                        this.speed.y = -GAME_CONFIG.jumpSpeed;
+                    } else {
+                        this.speed.y = 0;
+                    }
+                } else {
+                    this.pos = newPos;
+                }
+            }
+
+            act(step, level, keys) {
+                this.moveX(step, level, keys);
+                this.moveY(step, level, keys);
+
+                const otherActor = level.actorAt(this);
+                if (otherActor) {
+                    level.playerTouched(otherActor.type, otherActor);
+                }
+
+                if (level.status === "lost") {
+                    this.pos.y += step;
+                    this.size.y -= step;
+                }
+            }
+        }
+
+        class Lava {
+            constructor(pos, ch) {
+                this.pos = pos;
+                this.size = new Vector(1, 1);
+                this.type = "Lava";
+
+                if (ch === "=") {
+                    this.speed = new Vector(2, 0);
+                } else if (ch === '|') {
+                    this.speed = new Vector(0, 2);
+                } else if (ch === 'v') {
+                    this.speed = new Vector(0, 3);
+                    this.repeatPos = pos;
+                }
+            }
+
+            act(step, level) {
+                const newPos = this.pos.plus(this.speed.times(step));
+                if (!level.obstacleAt(newPos, this.size)) {
+                    this.pos = newPos;
+                } else if (this.repeatPos) {
+                    this.pos = this.repeatPos;
+                } else {
+                    this.speed = this.speed.times(-1);
+                }
+            }
+        }
+
+        class Coin {
+            constructor(pos) {
+                this.basePos = this.pos = pos;
+                this.size = new Vector(1.0, 1.0);
+                this.wobble = Math.random() * Math.PI * 2;
+                this.type = "coin";
+            }
+
+            act(step) {
+                this.wobble += step * GAME_CONFIG.wobbleSpeed;
+                const wobblePos = Math.sin(this.wobble) * GAME_CONFIG.wobbleDist;
+                this.pos = this.basePos.plus(new Vector(0, wobblePos));
+            }
+        }
+
+        // 角色工厂
+        const actorChars = {
+            "@": Player,
+            "o": Coin,
+            "=": Lava,
+            "|": Lava,
+            "v": Lava
+        };
+
+        class Level {
+            constructor(plan) {
+                this.width = plan[0].length;
+                this.height = plan.length;
+                this.grid = [];
+                this.actors = [];
+
+                for (let y = 0; y < this.height; y++) {
+                    const line = plan[y];
+                    const gridLine = [];
+
+                    for (let x = 0; x < this.width; x++) {
+                        const ch = line[x];
+                        let fieldType = null;
+                        const Actor = actorChars[ch];
+
+                        if (Actor) {
+                            this.actors.push(new Actor(new Vector(x, y), ch));
+                        } else if (ch === "x") {
+                            fieldType = "wall";
+                        } else if (ch === "!" || ch === "|" || ch === "=" || ch === "v") {
+                            fieldType = "Lava";
+                        }
+
+                        gridLine.push(fieldType);
+                    }
+
+                    this.grid.push(gridLine);
+                }
+
+                this.player = this.actors.filter(actor => actor.type === "player")[0];
+                this.status = null;
+                this.finishDelay = null;
+
+                // 计算总冰淇淋数量
+                totalCoins = this.actors.filter(actor => actor.type === "coin").length;
+                coinsCollected = 0;
+                updateUI();
+            }
+
+            obstacleAt(pos, size) {
+                const xStart = Math.floor(pos.x);
+                const xEnd = Math.ceil(pos.x + size.x);
+                const yStart = Math.floor(pos.y);
+                const yEnd = Math.ceil(pos.y + size.y);
+
+                if (xStart < 0 || xEnd > this.width || yStart < 0) {
+                    return "wall";
+                }
+
+                if (yEnd > this.height) {
+                    return "Lava";
+                }
+
+                for (let y = yStart; y < yEnd; y++) {
+                    for (let x = xStart; x < xEnd; x++) {
+                        const fieldType = this.grid[y][x];
+                        if (fieldType) return fieldType;
+                    }
+                }
+
+                return null;
+            }
+
+            actorAt(actor) {
+                for (let i = 0; i < this.actors.length; i++) {
+                    const other = this.actors[i];
+                    if (other !== actor &&
+                        actor.pos.x + actor.size.x > other.pos.x &&
+                        actor.pos.x < other.pos.x + other.size.x &&
+                        actor.pos.y + actor.size.y > other.pos.y &&
+                        actor.pos.y < other.pos.y + other.size.y) {
+                        return other;
+                    }
+                }
+
+                return null;
+            }
+
+            playerTouched(type, actor) {
+                if ((type === "Lava" || (actor && actor.type === "Lava")) && this.status === null) {
+                    this.status = "lost";
+                    this.finishDelay = 1;
+                    showGameStatus("游戏失败！碰到岩浆了！");
+                } else if (type === "coin") {
+                    this.actors = this.actors.filter(other => other !== actor);
+                    coinsCollected++;
+                    updateUI();
+
+                    // 创建收集特效
+                    const gameContainer = document.getElementById('gameContainer');
+                    const rect = gameContainer.getBoundingClientRect();
+                    const x = actor.pos.x * GAME_CONFIG.scale + rect.left;
+                    const y = actor.pos.y * GAME_CONFIG.scale + rect.top;
+                    createCollectEffect(x, y);
+
+                    if (!this.actors.some(actor => actor.type === "coin")) {
+                        this.status = "won";
+                        this.finishDelay = 1;
+                        showGameStatus("恭喜过关！");
+                    }
+                }
+            }
+
+            animate(step, keys) {
+                if (this.status !== null) {
+                    this.finishDelay -= step;
+                }
+
+                while (step > 0) {
+                    const thisStep = Math.min(step, GAME_CONFIG.maxStep);
+                    this.actors.forEach(actor => {
+                        actor.act(thisStep, this, keys);
+                    });
+                    step -= thisStep;
+                }
+            }
+
+            isFinished() {
+                return this.status !== null && this.finishDelay < 0;
+            }
+        }
+
+        // 显示类
+        class DOMDisplay {
+            constructor(parent, level) {
+                this.wrap = parent.appendChild(this.createElement("div", "game"));
+                this.level = level;
+                this.wrap.appendChild(this.drawBackground());
+                this.actorLayer = null;
+                this.drawFrame();
+            }
+
+            createElement(name, className) {
+                const elem = document.createElement(name);
+                if (className) elem.className = className;
+                return elem;
+            }
+
+            drawBackground() {
+                const table = this.createElement("table", "background");
+                table.style.width = this.level.width * GAME_CONFIG.scale + "px";
+                table.style.height = this.level.height * GAME_CONFIG.scale + "px";
+
+                this.level.grid.forEach(row => {
+                    const rowElement = table.appendChild(this.createElement("tr"));
+                    rowElement.style.height = GAME_CONFIG.scale + "px";
+
+                    row.forEach(type => {
+                        rowElement.appendChild(this.createElement("td", type));
+                    });
+                });
+
+                return table;
+            }
+
+            drawActors() {
+                const wrap = this.createElement("div");
+
+                this.level.actors.forEach(actor => {
+                    const rect = wrap.appendChild(this.createElement("div", `actor ${actor.type}`));
+                    rect.style.width = actor.size.x * GAME_CONFIG.scale + "px";
+                    rect.style.height = actor.size.y * GAME_CONFIG.scale + "px";
+                    rect.style.left = actor.pos.x * GAME_CONFIG.scale + "px";
+                    rect.style.top = actor.pos.y * GAME_CONFIG.scale + "px";
+
+                    // 玩家角色
+                    if (actor.type === "player") {
+                        this.createActorImage(rect, IMAGE_CONFIG.player, "player-image", "player-fallback", "王");
+                    }
+                    // 金币（冰淇淋）
+                    else if (actor.type === "coin") {
+                        this.createActorImage(rect, IMAGE_CONFIG.coin, "coin-image", "coin-fallback", "冰");
+                    }
+                    // 动态岩浆
+                    else if (actor.type === "Lava") {
+                        rect.style.backgroundColor = "#ff4444";
+                        rect.style.border = "1px solid #ff0000";
+                        rect.style.animation = "lavaPulse 1s infinite alternate";
+                    }
+                });
+
+                return wrap;
+            }
+
+            createActorImage(container, src, imageClass, fallbackClass, fallbackText) {
+                const img = document.createElement("img");
+                img.src = src;
+                img.className = imageClass;
+
+                img.onerror = () => {
+                    const fallback = document.createElement("div");
+                    fallback.className = `${fallbackClass} actor-fallback`;
+                    fallback.textContent = fallbackText;
+                    container.appendChild(fallback);
+                    img.remove();
+                };
+
+                img.onload = () => {
+                    container.appendChild(img);
+                };
+
+                container.appendChild(img);
+            }
+
+            drawFrame() {
+                if (this.actorLayer) {
+                    this.wrap.removeChild(this.actorLayer);
+                }
+
+                this.actorLayer = this.wrap.appendChild(this.drawActors());
+                this.wrap.className = `game ${this.level.status || ""}`;
+                this.scrollPlayerIntoView();
+            }
+
+            scrollPlayerIntoView() {
+                const width = this.wrap.clientWidth;
+                const height = this.wrap.clientHeight;
+                const margin = width / 3;
+
+                const left = this.wrap.scrollLeft;
+                const right = left + width;
+                const top = this.wrap.scrollTop;
+                const bottom = top + height;
+
+                const player = this.level.player;
+                const center = player.pos.plus(player.size.times(0.5)).times(GAME_CONFIG.scale);
+
+                if (center.x < left + margin) {
+                    this.wrap.scrollLeft = center.x - margin;
+                } else if (center.x > right - margin) {
+                    this.wrap.scrollLeft = center.x + margin - width;
+                }
+
+                if (center.y < top + margin) {
+                    this.wrap.scrollTop = center.y - margin;
+                } else if (center.y > bottom - margin) {
+                    this.wrap.scrollTop = center.y + margin - height;
+                }
+            }
+
+            clear() {
+                if (this.wrap && this.wrap.parentNode) {
+                    this.wrap.parentNode.removeChild(this.wrap);
+                }
+            }
+        }
+
+        // 键盘控制
+        const arrowCodes = {
+            37: "left",
+            38: "up",
+            39: "right"
+        };
+
+        function trackKeys(codes) {
+            const pressed = Object.create(null);
+
+            function handler(event) {
+                if (codes.hasOwnProperty(event.keyCode)) {
+                    const down = event.type === "keydown";
+                    pressed[codes[event.keyCode]] = down;
+                    event.preventDefault();
+                }
+            }
+
+            addEventListener("keydown", handler);
+            addEventListener("keyup", handler);
+
+            return pressed;
+        }
+
+        const arrows = trackKeys(arrowCodes);
+
+        // 游戏循环
+        function runAnimation(frameFunc) {
+            let lastTime = null;
+
+            function frame(time) {
+                let stop = false;
+
+                if (lastTime !== null) {
+                    const timeStep = Math.min(time - lastTime, 100) / 1000;
+                    stop = frameFunc(timeStep) === false;
+                }
+
+                lastTime = time;
+
+                if (!stop && gameActive) {
+                    animationId = requestAnimationFrame(frame);
+                }
+            }
+
+            animationId = requestAnimationFrame(frame);
+        }
+
+        function runLevel(level, Display, andThen) {
+            const gameElement = document.getElementById('game');
+            // 清空游戏容器
+            while (gameElement.firstChild) {
+                gameElement.removeChild(gameElement.firstChild);
+            }
+
+            const display = new Display(gameElement, level);
+
+            runAnimation(function(step) {
+                level.animate(step, arrows);
+                display.drawFrame(step);
+
+                if (level.isFinished()) {
+                    display.clear();
+
+                    if (andThen) {
+                        andThen(level.status);
+                    }
+
+                    return false;
+                }
+            });
+
+            return display;
+        }
+
+        function runGame(plans, Display) {
+            function startLevel(n) {
+                if (gameDisplay) {
+                    gameDisplay.clear();
+                }
+
+                currentLevel = new Level(plans[n]);
+                gameDisplay = runLevel(currentLevel, Display, function(status) {
+                    if (status === "lost") {
+                        startLevel(n);
+                    } else if (n < plans.length - 1) {
+                        currentLevelIndex = n + 1;
+                        setTimeout(() => {
+                            startLevel(n + 1);
+                            showGameStatus(`关卡 ${currentLevelIndex + 1}`, 1500);
+                        }, 1000);
+                    } else {
+                        showGameStatus("恭喜你！通关了所有关卡！\n雪王找到了所有冰淇淋！", 3000);
+                        setTimeout(() => {
+                            backToStart();
+                        }, 3500);
+                    }
+                });
+            }
+
+            startLevel(currentLevelIndex);
+        }
+
+        // 初始化游戏
+        function initGame() {
+            createSnowflakes();
+
+            // 添加按钮点击特效
+            const buttons = document.querySelectorAll('.start-button, .level-btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', createButtonSparkle);
+            });
+
+            // 开始游戏按钮
+            document.getElementById('startButton').addEventListener('click', () => {
+                startGame();
+            });
+
+            // 关卡选择按钮
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const level = parseInt(this.getAttribute('data-level'));
+                    startGame(level);
+                });
+            });
+
+            // 返回按钮事件监听
+            document.getElementById('backButton').addEventListener('click', backToStart);
+        }
+
+        // 开始游戏
+        function startGame(levelIndex = 0) {
+            currentLevelIndex = levelIndex;
+            gameActive = true;
+            coinsCollected = 0;
+
+            // 隐藏开始界面，显示游戏界面
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('backButton').style.display = 'block';
+            document.getElementById('gameContainer').style.display = 'block';
+
+            // 更新UI
+            updateUI();
+
+            // 显示关卡提示
+            showGameStatus(`关卡 ${currentLevelIndex + 1}`, 1500);
+
+            // 启动游戏
+            runGame(LEVELS, DOMDisplay);
+        }
+
+        // 返回开始界面
+        function backToStart() {
+            gameActive = false;
+
+            // 取消动画帧
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+
+            // 清空游戏显示
+            if (gameDisplay) {
+                gameDisplay.clear();
+                gameDisplay = null;
+            }
+
+            // 清空游戏容器
+            const gameElement = document.getElementById('game');
+            while (gameElement.firstChild) {
+                gameElement.removeChild(gameElement.firstChild);
+            }
+
+            // 显示开始界面，隐藏游戏界面
+            document.getElementById('startScreen').style.display = 'flex';
+            document.getElementById('backButton').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'none';
+
+            // 隐藏状态提示
+            const statusElement = document.getElementById('gameStatus');
+            statusElement.style.display = 'none';
+
+            // 重置游戏状态
+            currentLevelIndex = 0;
+            coinsCollected = 0;
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
